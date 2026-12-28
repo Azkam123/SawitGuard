@@ -1,4 +1,4 @@
-# ============================================================
+﻿# ============================================================
 # SawitGuard IoT - Simulator Gateway LoRa (Mock Hardware)
 # ============================================================
 # Script ini mensimulasikan pengiriman data dari Gateway ESP32
@@ -15,21 +15,28 @@ $DATABASE_SECRET = "YOUR_DATABASE_SECRET"           # Dari Project Settings > Se
 $NODE_ID = "node_selatan_01"                       # ID node yang disimulasikan
 # ─────────────────────────────────────────────────────────────
 
-$BASE_URL = "https://$FIREBASE_PROJECT_ID.firebaseio.com"
+# Database berada di region asia-southeast1, jadi domainnya firebasedatabase.app
+$BASE_URL = "https://$FIREBASE_PROJECT_ID-default-rtdb.asia-southeast1.firebasedatabase.app"
 $AUTH_QUERY = "auth=$DATABASE_SECRET"
 
 function Get-UnixTimestamp {
-    return [int][double]::Parse((Get-Date -UFormat "%s"))
+    # UTC; "Get-Date -UFormat %s" di PowerShell 5.1 memakai jam lokal
+    return [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 }
 
-function Send-NodeUpdate($nodeId, $status, $battery, $rssi) {
+function Send-NodeUpdate($nodeId, $status, $battery, $rssi, $logId) {
     $ts = Get-UnixTimestamp
-    $body = @{
+    $data = @{
         status       = $status
         baterai      = $battery
         sinyal_rssi  = $rssi
         last_updated = $ts
-    } | ConvertTo-Json
+        pir_status   = $(if ($status -eq "INTRUSI") { "TERDETEKSI (Panas Tubuh)" } else { "Standby (Normal)" })
+        radar_status = $(if ($status -eq "INTRUSI") { "TERDETEKSI (Pergerakan Doppler)" } else { "Standby (Normal)" })
+    }
+    # Menandai log sudah ditulis, agar aplikasi/Cloud Functions tidak membuat log ganda
+    if ($logId) { $data.active_log_id = $logId }
+    $body = $data | ConvertTo-Json
 
     $url = "$BASE_URL/devices/$nodeId.json?$AUTH_QUERY"
     try {
@@ -59,6 +66,7 @@ function Write-IntrusionLog($nodeId, $lokasi) {
         Invoke-RestMethod -Method Put -Uri $url `
             -Body $body -ContentType "application/json" | Out-Null
         Write-Host "[$ts] LOG TERTULIS -> ID: $logId" -ForegroundColor Yellow
+        return $logId
     } catch {
         Write-Host "ERROR: Gagal tulis log: $_" -ForegroundColor Red
     }
@@ -98,8 +106,8 @@ function Start-NightSimulation {
         if ($iteration -eq 5) {
             Write-Host "`n!!! NINJA SAWIT TERDETEKSI - PIR + RADAR = HIGH !!!" -ForegroundColor Red -BackgroundColor DarkRed
             Start-Sleep -Seconds 2
-            Send-NodeUpdate $NODE_ID "INTRUSI" $batLevel -98
-            Write-IntrusionLog $NODE_ID "Blok Selatan Parit Gajah"
+            $logId = Write-IntrusionLog $NODE_ID "Blok Selatan - Parit Gajah"
+            Send-NodeUpdate $NODE_ID "INTRUSI" $batLevel -98 $logId
         }
 
         Write-Host "  Berikutnya: 10 detik..." -ForegroundColor DarkGray
@@ -135,8 +143,8 @@ do {
             Send-NodeUpdate $NODE_ID "AMAN" $bat -104
         }
         "2" {
-            Send-NodeUpdate $NODE_ID "INTRUSI" 82 -98
-            Write-IntrusionLog $NODE_ID "Blok Selatan Parit Gajah"
+            $logId = Write-IntrusionLog $NODE_ID "Blok Selatan - Parit Gajah"
+            Send-NodeUpdate $NODE_ID "INTRUSI" 82 -98 $logId
             Write-Host "`n>> Cek aplikasi Flutter sekarang! Alarm harus berbunyi <<" -ForegroundColor Red
         }
         "3" {

@@ -1,8 +1,10 @@
 // lib/providers/auth_provider.dart
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../data/services/supabase_otp_service.dart';
 import '../data/services/firebase_auth_service.dart';
+import '../data/services/fcm_service.dart';
 import '../data/models/user_model.dart';
 
 enum AuthStatus { initial, authenticated, unauthenticated, loading }
@@ -10,6 +12,8 @@ enum AuthStatus { initial, authenticated, unauthenticated, loading }
 class AuthProvider extends ChangeNotifier {
   final FirebaseAuthService _authService = FirebaseAuthService();
   final SupabaseOtpService _otpService = SupabaseOtpService();
+  final FcmService _fcmService = FcmService();
+  StreamSubscription<String>? _tokenSubscription;
 
   AuthStatus _status = AuthStatus.initial;
   UserModel? _userModel;
@@ -28,8 +32,11 @@ class AuthProvider extends ChangeNotifier {
     if (user == null) {
       _status = AuthStatus.unauthenticated;
       _userModel = null;
+      _tokenSubscription?.cancel();
+      _tokenSubscription = null;
     } else {
       _status = AuthStatus.authenticated;
+      _registerPush();
       // Ambil profil di latar belakang secara asinkron (tidak memblokir UI)
       _authService.getUserProfile(user.uid).then((prof) {
         if (prof != null) {
@@ -200,7 +207,37 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    // Hapus token selagi masih login, agar HP ini tidak lagi menerima alarm.
+    final uid = _authService.currentUser?.uid;
+    if (uid != null) {
+      try {
+        await _tokenSubscription?.cancel();
+        _tokenSubscription = null;
+        await _authService
+            .removeFcmToken(uid)
+            .timeout(const Duration(seconds: 3));
+      } catch (e) {
+        debugPrint('[AuthProvider] Gagal menghapus token FCM: $e');
+      }
+    }
     await _authService.signOut();
+  }
+
+  /// Daftarkan HP ini sebagai penerima notifikasi intrusi
+  Future<void> _registerPush() async {
+    try {
+      await _fcmService.requestPermission();
+      await _tokenSubscription?.cancel();
+      _tokenSubscription = _fcmService.onTokenRefresh.listen(
+        (token) => saveFcmToken(token).catchError((e) {
+          debugPrint('[AuthProvider] Gagal menyimpan token FCM: $e');
+        }),
+      );
+      final token = await _fcmService.getToken();
+      if (token != null) await saveFcmToken(token);
+    } catch (e) {
+      debugPrint('[AuthProvider] Registrasi FCM gagal: $e');
+    }
   }
 
   Future<void> saveFcmToken(String token) async {

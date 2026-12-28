@@ -44,7 +44,8 @@ class FirebaseAuthService {
       // Pengguna sudah diverifikasi melalui kode OTP 6 digit
 
       // Simpan data profil pengguna ke Realtime Database
-      await _db.ref('${AppConstants.usersPath}/${user.uid}').set({
+      // update (bukan set) agar fcm_token yang mungkin sudah tersimpan tidak hilang
+      await _db.ref('${AppConstants.usersPath}/${user.uid}').update({
         'nama': nama.trim(),
         'no_hp': noHp.trim(),
         'email': email.trim(),
@@ -86,6 +87,11 @@ class FirebaseAuthService {
       debugPrint('[FirebaseAuthService] getUserProfile note: $e');
     }
     return null;
+  }
+
+  /// Hapus token FCM saat logout
+  Future<void> removeFcmToken(String uid) async {
+    await _db.ref('${AppConstants.usersPath}/$uid/fcm_token').remove();
   }
 
   /// Save/update FCM token for this user

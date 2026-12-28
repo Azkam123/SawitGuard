@@ -13,6 +13,8 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.VibrationEffect
@@ -23,6 +25,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
@@ -37,6 +40,7 @@ class SawitGuardService : Service() {
         const val EMERGENCY_CHANNEL_ID = "sawitguard_emergency_channel"
         private const val NOTIFICATION_ID = 9001
         private const val EMERGENCY_NOTIFICATION_ID = 9002
+        private const val RETRY_DELAY_MS = 30_000L
         private const val DATABASE_URL = "https://sawitguard-iot-prod-default-rtdb.asia-southeast1.firebasedatabase.app"
 
         @Volatile
@@ -79,6 +83,9 @@ class SawitGuardService : Service() {
     private var devicesRef: DatabaseReference? = null
     private var rootListener: ValueEventListener? = null
     private var devicesListener: ValueEventListener? = null
+    private var authListener: FirebaseAuth.AuthStateListener? = null
+    private val retryHandler = Handler(Looper.getMainLooper())
+    private val retryAttach = Runnable { attachDevicesListener() }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -228,28 +235,54 @@ class SawitGuardService : Service() {
                 goOnline()
             }
 
-            // Dengarkan node 'devices'
-            devicesRef = database?.getReference("devices")?.apply {
-                keepSynced(true)
-            }
-            devicesListener = object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    Log.i(TAG, "Devices onDataChange: count=${snapshot.childrenCount}, data=${snapshot.value}")
-                    processSnapshot(snapshot)
-                }
+            devicesRef = database?.getReference("devices")
 
-                override fun onCancelled(error: DatabaseError) {
-                    Log.e(TAG, "Devices listener cancelled: ${error.message}")
+            // Rules mewajibkan login untuk membaca 'devices', jadi listener dipasang
+            // mengikuti status login (dipanggil langsung sekali saat didaftarkan).
+            authListener = FirebaseAuth.AuthStateListener { auth ->
+                if (auth.currentUser != null) {
+                    attachDevicesListener()
+                } else {
+                    detachDevicesListener()
+                    if (isAlarmRinging) stopIntrusionAlarm()
                 }
             }
-            devicesRef?.addValueEventListener(devicesListener!!)
-
-            Log.i(TAG, "Firebase devices listener berhasil diaktifkan.")
+            FirebaseAuth.getInstance().addAuthStateListener(authListener!!)
         } catch (e: Exception) {
             Log.e(TAG, "Gagal inisialisasi Firebase: ${e.message}", e)
         }
     }
 
+    private fun attachDevicesListener() {
+        val ref = devicesRef ?: return
+        if (devicesListener != null || FirebaseAuth.getInstance().currentUser == null) return
+
+        val listener = object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                Log.i(TAG, "Devices onDataChange: count=${snapshot.childrenCount}, data=${snapshot.value}")
+                processSnapshot(snapshot)
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                // Firebase melepas listener yang dibatalkan: tandai kosong lalu coba lagi.
+                Log.e(TAG, "Devices listener cancelled: ${error.message}")
+                devicesListener = null
+                retryHandler.removeCallbacks(retryAttach)
+                retryHandler.postDelayed(retryAttach, RETRY_DELAY_MS)
+            }
+        }
+        devicesListener = listener
+        ref.keepSynced(true)
+        ref.addValueEventListener(listener)
+        Log.i(TAG, "Firebase devices listener berhasil diaktifkan.")
+    }
+
+    private fun detachDevicesListener() {
+        retryHandler.removeCallbacks(retryAttach)
+        devicesListener?.let { devicesRef?.removeEventListener(it) }
+        devicesListener = null
+        devicesRef?.keepSynced(false)
+    }
 
 
     /**
@@ -504,7 +537,8 @@ class SawitGuardService : Service() {
     override fun onDestroy() {
         instance = null
         try {
-            devicesListener?.let { devicesRef?.removeEventListener(it) }
+            authListener?.let { FirebaseAuth.getInstance().removeAuthStateListener(it) }
+            detachDevicesListener()
         } catch (ignored: Exception) {}
         stopIntrusionAlarm()
         stopSilentKeepAlive()

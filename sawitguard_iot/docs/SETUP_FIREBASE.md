@@ -148,7 +148,7 @@ Untuk menguji sistem tanpa hardware fisik, ubah status node di Firebase Console:
 
 Atau gunakan script PowerShell berikut (isi dengan URL database Anda):
 ```powershell
-$url = "https://YOUR-PROJECT-ID.firebaseio.com/devices/node_selatan_01/status.json"
+$url = "https://YOUR-PROJECT-ID-default-rtdb.asia-southeast1.firebasedatabase.app/devices/node_selatan_01/status.json"
 Invoke-RestMethod -Method Patch -Uri $url -Body '"INTRUSI"' -ContentType "application/json"
 ```
 
@@ -159,8 +159,7 @@ Invoke-RestMethod -Method Patch -Uri $url -Body '"INTRUSI"' -ContentType "applic
 Gateway ESP32 di rumah petani cukup mengirim HTTP PATCH ke endpoint ini setiap kali menerima sinyal LoRa dari node sensor:
 
 ```
-PATCH https://{PROJECT_ID}.firebaseio.com/devices/{node_id}.json
-Authorization: Bearer {DATABASE_SECRET}
+PATCH https://{PROJECT_ID}-default-rtdb.asia-southeast1.firebasedatabase.app/devices/{node_id}.json?auth={DATABASE_SECRET}
 Content-Type: application/json
 
 {

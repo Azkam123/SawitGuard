@@ -610,7 +610,7 @@ class AnalyticsTabWidget extends StatelessWidget {
           ),
           _buildSpecRow(
             'Push Notification',
-            'Koneksi Persisten Mandiri (Bebas FCM / Spark Tier)',
+            'Foreground Service + FCM (jika Cloud Functions aktif)',
           ),
         ],
       ),

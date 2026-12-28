@@ -1,7 +1,7 @@
 {
   "functions": [
     {
-      "source": "cloud_functions",
+      "source": ".",
       "codebase": "sawitguard-functions",
       "runtime": "nodejs20",
       "ignore": [

@@ -9,7 +9,8 @@
  * Deploy: firebase deploy --only functions (dari folder cloud_functions/)
  */
 
-import * as functions from "firebase-functions";
+// firebase-functions v6: API region()/database.ref() ada di subpath v1
+import * as functions from "firebase-functions/v1";
 import * as admin from "firebase-admin";
 
 // Initialize Firebase Admin SDK
@@ -223,6 +224,12 @@ async function writeIntrusionLog(nodeId: string, device: DeviceData): Promise<vo
   try {
     const serverTimestamp = Math.floor(Date.now() / 1000);
     const logId = `log_${nodeId}_${serverTimestamp}`;
+
+    // Klaim insiden lewat active_log_id (sama seperti aplikasi) agar tidak ada log ganda
+    const claim = await db
+      .ref(`${DEVICES_PATH}/${nodeId}/active_log_id`)
+      .transaction((current) => (current === null ? logId : undefined));
+    if (!claim.committed) return;
 
     await db.ref(`${HISTORY_LOGS_PATH}/${logId}`).set({
       device_id: nodeId,
