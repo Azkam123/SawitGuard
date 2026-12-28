@@ -1,0 +1,118 @@
+﻿Blueprint Arsitektur Aplikasi Mobile (Flufler & Firebase)
+Judul Skripsi: Rancang Bangun Sistem Deteksi Intrusi pada Perkebunan Kelapa Sawit Berbasis IoT Menggunakan Fusi Sensor dan Komunikasi LoRa
+
+Topologi dan Arsitektur Sistem (End-to-End)
+Aplikasi mobile ini bertindak sebagai End-User Interface yang memantau data secara real-time dan memberikan peringatan darurat. Alur komunikasi datanya adalah sebagai berikut:
+Hardware (End-Node di Kebun): Fusi sensor (PIR & Radar) mendeteksi pergerakan. Jika positif, mikrokontroler mengirim sinyal "INTRUSI" via radio LoRa.
+Gateway (Receiver di Rumah): Modul LoRa penerima yang terhubung dengan ESP32 (terkoneksi WiFi) menerima sinyal tersebut. ESP32 melakukan HTTP POST/PATCH ke URL Firebase Realtime Database.
+Backend (Google Firebase): Menerima perubahan status (dari "AMAN" menjadi "INTRUSI"). Perubahan data ini memicu Firebase Cloud Messaging (FCM).
+Aplikasi Mobile (Flutter): Melakukan listening ke database. Saat status berubah, aplikasi akan membunyikan alarm keras dan menampilkan notifikasi visual, baik saat aplikasi sedang dibuka (foreground) maupun ditutup (background).
+
+Skema Database (Firebase Realtime Database)
+914400630539None{"users": { "UID_Petani_01": {"nama": "Bapak Fulan", "no_hp": "081234567890","fcm_token": "token_unik_hp_untuk_notifikasi_background"}},"devices": { "node_selatan_01": {None{"users": { "UID_Petani_01": {"nama": "Bapak Fulan", "no_hp": "081234567890","fcm_token": "token_unik_hp_untuk_notifikasi_background"}},"devices": { "node_selatan_01": {Menggunakan struktur NoSQL berbasis JSON Tree. Desain ini dibuat flat (tidak terlalu dalam) agar proses pembacaan (query) di Flufler sangat cepat.
+None
+{
+"users": { "UID_Petani_01": {
+"nama": "Bapak Fulan", "no_hp": "081234567890",
+"fcm_token": "token_unik_hp_untuk_notifikasi_background"
+}
+},
+"devices": { "node_selatan_01": {
+None
+{
+"users": { "UID_Petani_01": {
+"nama": "Bapak Fulan", "no_hp": "081234567890",
+"fcm_token": "token_unik_hp_untuk_notifikasi_background"
+}
+},
+"devices": { "node_selatan_01": {
+
+914400914400"nama_lokasi": "Blok Selatan Parit Utama","status": "INTRUSI", // Value: "AMAN" atau "INTRUSI" "baterai": 85,"last_updated": 1726733245},"node_utara_02": {"nama_lokasi": "Blok Utara Batas Desa", "status": "AMAN","baterai": 92,"last_updated": 1726733245}},"history_logs": { "log_id_001": {"device_id": "node_selatan_01", "timestamp": 1726733000,"keterangan": "Terdeteksi pergerakan ganda (Suhu & Radar)"}}}"nama_lokasi": "Blok Selatan Parit Utama","status": "INTRUSI", // Value: "AMAN" atau "INTRUSI" "baterai": 85,"last_updated": 1726733245},"node_utara_02": {"nama_lokasi": "Blok Utara Batas Desa", "status": "AMAN","baterai": 92,"last_updated": 1726733245}},"history_logs": { "log_id_001": {"device_id": "node_selatan_01", "timestamp": 1726733000,"keterangan": "Terdeteksi pergerakan ganda (Suhu & Radar)"}}}
+"nama_lokasi": "Blok Selatan Parit Utama",
+"status": "INTRUSI", // Value: "AMAN" atau "INTRUSI" "baterai": 85,
+"last_updated": 1726733245
+},
+"node_utara_02": {
+"nama_lokasi": "Blok Utara Batas Desa", "status": "AMAN",
+"baterai": 92,
+"last_updated": 1726733245
+}
+},
+"history_logs": { "log_id_001": {
+"device_id": "node_selatan_01", "timestamp": 1726733000,
+"keterangan": "Terdeteksi pergerakan ganda (Suhu & Radar)"
+}
+}
+}
+"nama_lokasi": "Blok Selatan Parit Utama",
+"status": "INTRUSI", // Value: "AMAN" atau "INTRUSI" "baterai": 85,
+"last_updated": 1726733245
+},
+"node_utara_02": {
+"nama_lokasi": "Blok Utara Batas Desa", "status": "AMAN",
+"baterai": 92,
+"last_updated": 1726733245
+}
+},
+"history_logs": { "log_id_001": {
+"device_id": "node_selatan_01", "timestamp": 1726733000,
+"keterangan": "Terdeteksi pergerakan ganda (Suhu & Radar)"
+}
+}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Arsitektur Proyek Flufler (Clean Architecture)
+Untuk memenuhi standar skripsi IT yang baik, struktur folder kode Flufler tidak boleh digabung menjadi satu file. Pendekatan MVVM (Model-View-ViewModel) akan digunakan dengan State Management Provider atau GetX.
+Struktur Direktori (/lib):
+/models: Berisi data class untuk memetakan JSON dari Firebase menjadi objek Dart (misal: device_model.dart, log_model.dart).
+/screens: Berisi antarmuka pengguna (UI).
+/services: Berisi logika komunikasi eksternal.
+firebase_auth_service.dart (Untuk Login).
+realtime_db_service.dart (Untuk stream data sensor).
+fcm_service.dart (Untuk menangani Push Notification).
+
+/providers (atau /controllers): Berisi logika bisnis (mengolah data dari services sebelum ditampilkan ke screens).
+/utils: Berisi konstanta warna, format tanggal, dan tema.
+
+Alur Antarmuka Pengguna (UI/UX Screens)
+Aplikasi dirancang dengan prioritas pada Keterbacaan (untuk petani) dan Kecepatan Respons.
+
+Splash Screen & Authentication (Login)
+Fungsi: Membatasi akses hanya untuk pemilik kebun.
+Komponen: Logo aplikasi, form input Email/Password atau Nomor HP (OTP Firebase).
+
+Dashboard Monitoring (Main Screen)
+Fungsi: Layar utama yang memantau seluruh sensor secara real-time.
+Komponen UI:
+Status Bar Keseluruhan: Menampilkan teks "SISTEM AMAN" (Warna Hijau) atau "AWAS! ADA GANGGUAN" (Warna Merah).
+Device Cards: List view berupa kartu untuk setiap node (Misal: Node Selatan, Node Utara). Menampilkan indikator baterai perangkat IoT dan waktu ping terakhir.
+Mekanisme: Menggunakan StreamBuilder di Flufler agar UI otomatis berubah (rebuild) seketika saat data di Firebase berubah, tanpa perlu menekan tombol refresh.
+
+Alert Screen (Layar Peringatan Darurat)
+Trigger: Muncul secara pop-up layar penuh saat status Firebase berubah menjadi "INTRUSI".
+Komponen UI:
+Latar belakang berkedip MERAH mencolok.
+Teks besar: "PERINGATAN! DETEKSI GERAKAN DI BLOK SELATAN".
+Tombol geser (Slider): "Matikan Alarm & Reset Status".
+
+Fitur Khusus: Terintegrasi dengan package audioplayers atau flutter_ringtone_player untuk membunyikan suara sirine keras di HP pengguna yang tidak akan berhenti sampai tombol reset digeser.
+
+History Logs (Layar Riwayat)
+Fungsi: Menampilkan rekam jejak kapan saja sensor pernah terpicu.
+Komponen UI: List view berurut berdasarkan tanggal dan jam (terbaru di atas).
+Penting untuk Skripsi: Halaman ini sangat vital saat sidang untuk membuktikan kepada dosen bahwa alatmu benar-benar mencatat kejadian ke dalam database, bukan sekadar berbunyi sesaat lalu datanya hilang.
