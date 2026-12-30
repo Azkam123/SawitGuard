@@ -47,7 +47,12 @@ class PerimeterRadarWidget extends StatelessWidget {
   }
 
   Widget _marker(DeviceModel d) {
-    final color = d.isIntrusi ? AppColors.danger : AppColors.safe;
+    final offline = !d.isIntrusi && !d.isOnline;
+    final color = d.isIntrusi
+        ? AppColors.danger
+        : offline
+        ? AppColors.warning
+        : AppColors.safe;
     return Material(
       color: color,
       elevation: 3,
@@ -61,7 +66,11 @@ class PerimeterRadarWidget extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                d.isIntrusi ? Icons.warning_rounded : Icons.sensors,
+                d.isIntrusi
+                    ? Icons.warning_rounded
+                    : offline
+                    ? Icons.sensors_off
+                    : Icons.sensors,
                 size: 14,
                 color: d.isIntrusi ? Colors.white : AppColors.background,
               ),

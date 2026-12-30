@@ -10,8 +10,9 @@
 # ============================================================
 
 # ─── KONFIGURASI (WAJIB DIISI) ──────────────────────────────
-$FIREBASE_PROJECT_ID = "YOUR_FIREBASE_PROJECT_ID"  # Ganti dengan ID proyek Firebase
-$DATABASE_SECRET = "YOUR_DATABASE_SECRET"           # Dari Project Settings > Service Accounts
+$FIREBASE_PROJECT_ID = "
+sawitguard-iot-prod"  # Ganti dengan ID proyek Firebase
+$DATABASE_SECRET = "NSEKdp3kpjrzLUy9xwj8RQVL9KwSKm9n3XfPPOLK"           # Dari Project Settings > Service Accounts
 $NODE_ID = "node_selatan_01"                       # ID node yang disimulasikan
 # ─────────────────────────────────────────────────────────────
 
@@ -32,7 +33,7 @@ function Send-NodeUpdate($nodeId, $status, $battery, $rssi, $logId) {
         sinyal_rssi  = $rssi
         last_updated = $ts
         pir_status   = $(if ($status -eq "INTRUSI") { "TERDETEKSI (Panas Tubuh)" } else { "Standby (Normal)" })
-        radar_status = $(if ($status -eq "INTRUSI") { "TERDETEKSI (Radar FMCW HLK-LD2410)" } else { "Standby (Normal)" })
+        radar_status = $(if ($status -eq "INTRUSI") { "TERDETEKSI (Radar LD2410)" } else { "Standby (Normal)" })
     }
     # Menandai log sudah ditulis, agar aplikasi/Cloud Functions tidak membuat log ganda
     if ($logId) { $data.active_log_id = $logId }
@@ -58,7 +59,7 @@ function Write-IntrusionLog($nodeId, $lokasi) {
         lokasi     = $lokasi
         status     = "INTRUSI"
         timestamp  = $ts
-        keterangan = "Sensor PIR (panas tubuh) dan Radar FMCW HLK-LD2410 terpicu bersamaan. Simulasi Gateway."
+        keterangan = "Sensor PIR (panas tubuh) dan Radar LD2410 terpicu bersamaan. Simulasi Gateway."
     } | ConvertTo-Json
 
     $url = "$BASE_URL/history_logs/$logId.json?$AUTH_QUERY"

@@ -105,10 +105,13 @@ class DeviceModel {
   String get pirLabel => isIntrusi ? 'TERPICU' : pirStatus ?? '-';
   String get radarLabel => isIntrusi ? 'TERPICU' : radarStatus ?? '-';
 
+  /// Sensor dianggap offline bila tidak mengirim data selama ini.
+  static const int offlineAfterSeconds = 5 * 60;
+
   bool get isOnline {
     if (lastUpdated <= 0) return false;
     final nowTs = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    return (nowTs - lastUpdated) < 86400; // aktif dalam 24 jam terakhir
+    return (nowTs - lastUpdated) < offlineAfterSeconds;
   }
 
   factory DeviceModel.fromMap(String id, Map<dynamic, dynamic> map) {

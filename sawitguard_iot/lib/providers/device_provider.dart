@@ -15,6 +15,9 @@ class DeviceProvider extends ChangeNotifier {
   StreamSubscription<List<HistoryLogModel>>? _historySubscription;
   final Set<String> _incidentsInFlight = {};
 
+  /// Status offline bergantung pada jam, jadi layar disegarkan berkala.
+  Timer? _refreshTimer;
+
   List<DeviceModel> _devices = [
     DeviceModel(
       id: 'node_selatan_01',
@@ -48,6 +51,10 @@ class DeviceProvider extends ChangeNotifier {
       }
     });
     _startDeviceListener();
+    _refreshTimer = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => notifyListeners(),
+    );
   }
 
   Future<void> syncAllFourNodes() async {
@@ -218,6 +225,7 @@ class DeviceProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _refreshTimer?.cancel();
     _deviceSubscription?.cancel();
     _historySubscription?.cancel();
     _audioService.dispose();

@@ -85,7 +85,7 @@ class SettingsTabWidget extends StatelessWidget {
         ]),
         _section('Tentang sistem', const [
           ('Sensor PIR', 'HC-SR501'),
-          ('Sensor radar', 'HLK-LD2410, FMCW 24 GHz'),
+          ('Sensor radar', 'Radar LD2410, FMCW 24 GHz'),
           ('Komunikasi', 'LoRa 433 MHz ke gateway ESP32'),
           ('Database', 'Firebase Realtime Database'),
           ('Versi', AppConstants.appVersion),

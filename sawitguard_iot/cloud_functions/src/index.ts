@@ -199,7 +199,7 @@ async function sendSafeNotification(nodeId: string, device: DeviceData): Promise
     const message: admin.messaging.MulticastMessage = {
       tokens: fcmTokens,
       notification: {
-        title: "✅ Situasi Aman Kembali",
+        title: " Situasi Aman Kembali",
         body: `Node ${device.nama_lokasi} telah direset ke status AMAN.`,
       },
       data: {
@@ -236,7 +236,7 @@ async function writeIntrusionLog(nodeId: string, device: DeviceData): Promise<vo
       lokasi: device.nama_lokasi,
       status: STATUS_INTRUSI,
       timestamp: serverTimestamp,
-      keterangan: `Terdeteksi intrusi valid - Sensor PIR (panas tubuh) dan Radar FMCW HLK-LD2410 terpicu bersamaan. Level baterai: ${device.baterai}%.`,
+      keterangan: `Terdeteksi intrusi valid - Sensor PIR (panas tubuh) dan Radar LD2410 terpicu bersamaan. Level baterai: ${device.baterai}%.`,
       baterai_saat_kejadian: device.baterai,
       rssi_saat_kejadian: device.sinyal_rssi ?? null,
     });

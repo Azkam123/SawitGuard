@@ -55,8 +55,18 @@ class PerimeterTabWidget extends StatelessWidget {
 
   Widget _header(List<DeviceModel> intruded) {
     final alert = intruded.isNotEmpty;
-    final accent = alert ? const Color(0xFFFFB4A9) : AppColors.safe;
     final online = devices.where((d) => d.isOnline).length;
+    final allOnline = online > 0 && online == devices.length;
+    final accent = alert
+        ? const Color(0xFFFFB4A9)
+        : allOnline
+        ? AppColors.safe
+        : AppColors.warning;
+    final calmTitle = online == 0
+        ? 'Sensor Tidak\nTerhubung'
+        : allOnline
+        ? 'Seluruh Area\nTerlindungi'
+        : 'Pemantauan\nTidak Lengkap';
     final battery = devices.isEmpty
         ? 0
         : devices.fold<int>(0, (sum, d) => sum + d.baterai) ~/ devices.length;
@@ -99,7 +109,7 @@ class PerimeterTabWidget extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             !alert
-                ? 'Seluruh Area\nTerlindungi'
+                ? calmTitle
                 : intruded.length == 1
                 ? 'Intrusi di\nBlok ${intruded.first.directionName}'
                 : 'Intrusi di\n${intruded.length} Blok',
@@ -163,7 +173,12 @@ class PerimeterTabWidget extends StatelessWidget {
 
   Widget _card(BuildContext context, DeviceModel d) {
     final alert = d.isIntrusi;
-    final color = alert ? AppColors.danger : AppColors.safe;
+    final offline = !alert && !d.isOnline;
+    final color = alert
+        ? AppColors.danger
+        : offline
+        ? AppColors.warning
+        : AppColors.safe;
     final soft = alert ? Colors.white70 : AppColors.textMuted;
 
     return Material(
@@ -180,13 +195,21 @@ class PerimeterTabWidget extends StatelessWidget {
               Row(
                 children: [
                   Icon(
-                    alert ? Icons.warning_rounded : Icons.verified_user,
+                    alert
+                        ? Icons.warning_rounded
+                        : offline
+                        ? Icons.sensors_off
+                        : Icons.verified_user,
                     color: alert ? Colors.white : color,
                     size: 20,
                   ),
                   const Spacer(),
                   Text(
-                    alert ? 'Intrusi' : 'Aman',
+                    alert
+                        ? 'Intrusi'
+                        : offline
+                        ? 'Offline'
+                        : 'Aman',
                     style: TextStyle(
                       color: alert ? Colors.white : color,
                       fontSize: 12,
@@ -256,9 +279,16 @@ class PerimeterTabWidget extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              _detail('Status', d.isIntrusi ? 'Intrusi' : 'Aman'),
+              _detail(
+                'Status',
+                d.isIntrusi
+                    ? 'Intrusi'
+                    : d.isOnline
+                    ? 'Aman'
+                    : 'Tidak diketahui (offline)',
+              ),
               _detail('PIR HC-SR501', d.pirLabel),
-              _detail('Radar HLK-LD2410', d.radarLabel),
+              _detail('Radar LD2410', d.radarLabel),
               _detail('Baterai', '${d.baterai}%'),
               _detail(
                 'Sinyal LoRa',

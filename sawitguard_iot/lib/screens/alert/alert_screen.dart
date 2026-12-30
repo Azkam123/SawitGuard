@@ -796,7 +796,7 @@ class _AlertScreenState extends State<AlertScreen>
           ),
           const SizedBox(height: 7),
           _buildSensorRow(
-            title: 'Sensor Radar HLK-LD2410',
+            title: 'Radar LD2410',
             subtitle: 'Radar FMCW 24 GHz, deteksi gerak fisik',
             status: _device.radarLabel,
             statusColor: AppColors.danger,
