@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/animated_logo.dart';
 import '../../providers/auth_provider.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -11,7 +12,13 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _burst = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1700),
+  );
+
   @override
   void initState() {
     super.initState();
@@ -19,21 +26,25 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _navigate() async {
-    await Future.delayed(const Duration(milliseconds: 2000));
+    // Logo muncul dan mengapung, lalu pecah jadi partikel dan menyatu lagi
+    await Future.delayed(const Duration(milliseconds: 1200));
     if (!mounted) return;
+    _burst.forward();
+    await Future.delayed(const Duration(milliseconds: 2400));
+    if (!mounted) return;
+    var loggedIn = false;
     try {
-      final auth = context.read<AuthProvider>();
-      if (auth.isLoggedIn) {
-        Navigator.pushReplacementNamed(context, '/dashboard');
-      } else {
-        Navigator.pushReplacementNamed(context, '/login');
-      }
+      loggedIn = context.read<AuthProvider>().isLoggedIn;
     } catch (e) {
       debugPrint('SplashScreen navigation fallback: $e');
-      if (mounted) {
-        Navigator.pushReplacementNamed(context, '/login');
-      }
     }
+    Navigator.pushReplacementNamed(context, loggedIn ? '/dashboard' : '/login');
+  }
+
+  @override
+  void dispose() {
+    _burst.dispose();
+    super.dispose();
   }
 
   @override
@@ -44,61 +55,27 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Logo
-            Container(
-              width: 116,
-              height: 116,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(28),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(28),
-                child: Image.asset(
-                  'assets/images/logo.png',
-                  width: 116,
-                  height: 116,
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-
+            AnimatedLogo(burst: _burst),
             const SizedBox(height: 28),
-
-            // App Name
-            Text(
-              'SawitGuard',
-              style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontSize: 36,
-                    fontWeight: FontWeight.w900,
+            // Tempatnya sudah dipesan sejak awal agar logo tidak bergeser
+            FadeTransition(
+              opacity: CurvedAnimation(
+                parent: _burst,
+                curve: const Interval(0.55, 1),
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    'SawitGuard',
+                    style: Theme.of(context).textTheme.displayMedium,
                   ),
-            ),
-
-            const SizedBox(height: 8),
-
-            Text(
-              'Sistem Keamanan Kebun Sawit IoT',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: AppColors.textSecondary,
+                  const SizedBox(height: 4),
+                  Text(
+                    'Penjaga perimeter kebun sawit',
+                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
-            ),
-
-            const SizedBox(height: 60),
-
-            // Loading dots
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(3, (i) {
-                return Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(
-                    color: AppColors.safe,
-                    shape: BoxShape.circle,
-                  ),
-                );
-              }),
+                ],
+              ),
             ),
           ],
         ),

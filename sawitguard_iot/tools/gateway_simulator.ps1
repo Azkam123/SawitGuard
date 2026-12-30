@@ -32,7 +32,7 @@ function Send-NodeUpdate($nodeId, $status, $battery, $rssi, $logId) {
         sinyal_rssi  = $rssi
         last_updated = $ts
         pir_status   = $(if ($status -eq "INTRUSI") { "TERDETEKSI (Panas Tubuh)" } else { "Standby (Normal)" })
-        radar_status = $(if ($status -eq "INTRUSI") { "TERDETEKSI (Pergerakan Doppler)" } else { "Standby (Normal)" })
+        radar_status = $(if ($status -eq "INTRUSI") { "TERDETEKSI (Radar FMCW HLK-LD2410)" } else { "Standby (Normal)" })
     }
     # Menandai log sudah ditulis, agar aplikasi/Cloud Functions tidak membuat log ganda
     if ($logId) { $data.active_log_id = $logId }
@@ -58,7 +58,7 @@ function Write-IntrusionLog($nodeId, $lokasi) {
         lokasi     = $lokasi
         status     = "INTRUSI"
         timestamp  = $ts
-        keterangan = "Sensor PIR (panas tubuh) dan Radar Microwave (gerak kinetik) terpicu bersamaan. Simulasi Gateway."
+        keterangan = "Sensor PIR (panas tubuh) dan Radar FMCW HLK-LD2410 terpicu bersamaan. Simulasi Gateway."
     } | ConvertTo-Json
 
     $url = "$BASE_URL/history_logs/$logId.json?$AUTH_QUERY"

@@ -36,13 +36,21 @@ class DeviceModel {
   /// Arah mata angin berdasarkan nama atau ID node
   String get directionName {
     final lower = (namaLokasi + id).toLowerCase();
-    if (lower.contains('utara') || lower.contains('north') || lower.contains('_u')) {
+    if (lower.contains('utara') ||
+        lower.contains('north') ||
+        lower.contains('_u')) {
       return 'Utara';
-    } else if (lower.contains('selatan') || lower.contains('south') || lower.contains('_s')) {
+    } else if (lower.contains('selatan') ||
+        lower.contains('south') ||
+        lower.contains('_s')) {
       return 'Selatan';
-    } else if (lower.contains('timur') || lower.contains('east') || lower.contains('_t')) {
+    } else if (lower.contains('timur') ||
+        lower.contains('east') ||
+        lower.contains('_t')) {
       return 'Timur';
-    } else if (lower.contains('barat') || lower.contains('west') || lower.contains('_b')) {
+    } else if (lower.contains('barat') ||
+        lower.contains('west') ||
+        lower.contains('_b')) {
       return 'Barat';
     }
     return 'Node';
@@ -91,6 +99,12 @@ class DeviceModel {
 
   String? get radarStatus => laserStatus;
 
+  /// Status sensor untuk ditampilkan. INTRUSI hanya terjadi bila PIR dan radar
+  /// sama-sama terpicu (logika AND), jadi keduanya ditampilkan TERPICU walau
+  /// kolom sensor di database belum ikut diperbarui.
+  String get pirLabel => isIntrusi ? 'TERPICU' : pirStatus ?? '-';
+  String get radarLabel => isIntrusi ? 'TERPICU' : radarStatus ?? '-';
+
   bool get isOnline {
     if (lastUpdated <= 0) return false;
     final nowTs = DateTime.now().millisecondsSinceEpoch ~/ 1000;
@@ -101,7 +115,9 @@ class DeviceModel {
     return DeviceModel(
       id: id,
       namaLokasi: map['nama_lokasi'] as String? ?? 'Node $id',
-      status: (map['status'] as String? ?? AppConstants.statusAman).trim().toUpperCase(),
+      status: (map['status'] as String? ?? AppConstants.statusAman)
+          .trim()
+          .toUpperCase(),
       baterai: (map['baterai'] as num?)?.toInt() ?? 0,
       sinyalRssi: (map['sinyal_rssi'] as num?)?.toInt(),
       lastUpdated: (map['last_updated'] as num?)?.toInt() ?? 0,
@@ -112,14 +128,14 @@ class DeviceModel {
   }
 
   Map<String, dynamic> toMap() => {
-        'nama_lokasi': namaLokasi,
-        'status': status,
-        'baterai': baterai,
-        if (sinyalRssi != null) 'sinyal_rssi': sinyalRssi,
-        'last_updated': lastUpdated,
-        if (pirStatus != null) 'pir_status': pirStatus,
-        if (laserStatus != null) 'radar_status': laserStatus,
-      };
+    'nama_lokasi': namaLokasi,
+    'status': status,
+    'baterai': baterai,
+    if (sinyalRssi != null) 'sinyal_rssi': sinyalRssi,
+    'last_updated': lastUpdated,
+    if (pirStatus != null) 'pir_status': pirStatus,
+    if (laserStatus != null) 'radar_status': laserStatus,
+  };
 
   DeviceModel copyWith({
     String? status,

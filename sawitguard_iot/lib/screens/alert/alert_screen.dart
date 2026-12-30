@@ -85,6 +85,14 @@ class _AlertScreenState extends State<AlertScreen>
     return h > 0 ? '${two(h)}:${two(m)}:${two(s)}' : '${two(m)}:${two(s)}';
   }
 
+  DeviceModel get _device =>
+      context
+          .read<DeviceProvider>()
+          .devices
+          .where((d) => d.id == widget.device.id)
+          .firstOrNull ??
+      widget.device;
+
   void _toggleMute() {
     final dp = context.read<DeviceProvider>();
     setState(() => _isMuted = !_isMuted);
@@ -589,9 +597,10 @@ class _AlertScreenState extends State<AlertScreen>
   }
 
   Widget _buildLocationCard() {
-    final batteryColor = widget.device.baterai > 60
+    final device = _device;
+    final batteryColor = device.baterai > 60
         ? AppColors.batteryHigh
-        : widget.device.baterai > 20
+        : device.baterai > 20
         ? AppColors.batteryMid
         : AppColors.batteryLow;
 
@@ -656,7 +665,7 @@ class _AlertScreenState extends State<AlertScreen>
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            widget.device.id,
+                            device.id,
                             style: const TextStyle(
                               color: Colors.white70,
                               fontSize: 9.5,
@@ -669,7 +678,7 @@ class _AlertScreenState extends State<AlertScreen>
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      widget.device.namaLokasi,
+                      device.namaLokasi,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 15,
@@ -691,15 +700,15 @@ class _AlertScreenState extends State<AlertScreen>
               _buildMetricChip(
                 icon: Icons.battery_charging_full_rounded,
                 label: 'Baterai Node',
-                value: '${widget.device.baterai}%',
+                value: '${device.baterai}%',
                 color: batteryColor,
               ),
               Container(width: 1, height: 22, color: Colors.white12),
               _buildMetricChip(
                 icon: Icons.cell_tower_rounded,
                 label: 'Sinyal LoRa',
-                value: widget.device.sinyalRssi != null
-                    ? '${widget.device.sinyalRssi} dBm'
+                value: device.sinyalRssi != null
+                    ? '${device.sinyalRssi} dBm'
                     : 'Terhubung',
                 color: AppColors.accentBlue,
               ),
@@ -779,17 +788,17 @@ class _AlertScreenState extends State<AlertScreen>
           ),
           const SizedBox(height: 10),
           _buildSensorRow(
-            title: 'Sensor PIR (Passive Infrared)',
+            title: 'Sensor PIR HC-SR501',
             subtitle: 'Deteksi radiasi panas tubuh penyusup',
-            status: 'TERPICU',
+            status: _device.pirLabel,
             statusColor: AppColors.danger,
             icon: Icons.sensors_rounded,
           ),
           const SizedBox(height: 7),
           _buildSensorRow(
-            title: 'Radar Microwave 5.8 GHz',
-            subtitle: 'Deteksi gelombang Doppler gerak fisik',
-            status: 'TERPICU',
+            title: 'Sensor Radar HLK-LD2410',
+            subtitle: 'Radar FMCW 24 GHz, deteksi gerak fisik',
+            status: _device.radarLabel,
             statusColor: AppColors.danger,
             icon: Icons.radar_rounded,
           ),
@@ -926,6 +935,8 @@ class _AlertScreenState extends State<AlertScreen>
             ],
           ),
           child: Stack(
+            // Tanpa potongan kotak agar pendar tombol geser tetap bulat
+            clipBehavior: Clip.none,
             alignment: Alignment.centerLeft,
             children: [
               // Progress green fill

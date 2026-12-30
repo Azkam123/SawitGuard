@@ -233,8 +233,8 @@ class RealtimeDbService {
       timestamp: detectedAt,
       keterangan:
           'Intrusi terdeteksi pada ${device.namaLokasi} '
-          '(${device.zoneBadge}). PIR: ${device.pirStatus ?? '-'} • '
-          'Radar: ${device.radarStatus ?? '-'}.',
+          '(${device.zoneBadge}). PIR: ${device.pirLabel} • '
+          'Radar: ${device.radarLabel}.',
     );
     await _db
         .ref('${AppConstants.historyLogsPath}/$newLogKey')

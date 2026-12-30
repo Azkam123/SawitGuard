@@ -2,650 +2,100 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/widgets/plantation_header.dart';
 import '../../../data/models/device_model.dart';
 
+/// Tab "Perangkat": kesehatan tiap node (baterai, sinyal, koneksi).
 class AnalyticsTabWidget extends StatelessWidget {
   final List<DeviceModel> devices;
 
   const AnalyticsTabWidget({super.key, required this.devices});
 
-  String _cleanStatus(String? raw) {
-    if (raw == null || raw.isEmpty) return 'Normal';
-    final clean = raw
-        .replaceAll('(Normal)', '')
-        .replaceAll('(Panas Tubuh)', '')
-        .replaceAll('(Pergerakan Doppler)', '')
-        .trim();
-    return clean.isNotEmpty ? clean : 'Normal';
-  }
-
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildTabHeader(),
+    final online = devices.where((d) => d.isOnline).length;
 
-            const SizedBox(height: 16),
-
-            // Header Card (Metrik Riil)
-            _buildHeroMetricCard(),
-
-            const SizedBox(height: 18),
-
-            // Status Pemantauan Riil
-            _buildMonitoringStatusCard(),
-
-            const SizedBox(height: 18),
-
-            // Node Telemetry Comparison Matrix
-            _buildNodeComparisonMatrix(),
-
-            const SizedBox(height: 18),
-
-            // System Specifications & Health (Sesuai Metodologi Penelitian Riil)
-            _buildSystemHealthCard(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// Header tab — sama gaya dengan header tab Riwayat
-  Widget _buildTabHeader() {
-    return Row(
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 24),
       children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.safe.withAlpha(35),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: const Icon(
-            Icons.analytics_rounded,
-            color: AppColors.safe,
-            size: 20,
-          ),
+        PageHeader(
+          title: 'Perangkat',
+          subtitle: '$online dari ${devices.length} online',
         ),
-        const SizedBox(width: 12),
-        const Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Analisis Sistem',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              Text(
-                'Telemetri & kesehatan node perimeter',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 11),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
+        const SizedBox(height: 16),
+        for (final d in devices) _node(d),
       ],
     );
   }
 
-  Widget _buildHeroMetricCard() {
-    final totalNodes = devices.length;
-    final onlineNodes = devices.where((d) => d.isOnline).length;
-    final intrusionNodes = devices.where((d) => d.isIntrusi).length;
-    final avgBattery = totalNodes > 0
-        ? (devices.map((d) => d.baterai).reduce((a, b) => a + b) / totalNodes)
-              .round()
-        : 0;
+  Widget _node(DeviceModel d) {
+    final batteryColor = d.baterai > 50
+        ? AppColors.batteryHigh
+        : d.baterai > 20
+        ? AppColors.batteryMid
+        : AppColors.batteryLow;
+    const muted = TextStyle(color: AppColors.textMuted, fontSize: 12);
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: intrusionNodes > 0
-              ? AppColors.danger.withAlpha(120)
-              : AppColors.safe.withAlpha(80),
-        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Row(
-                  children: [
-                    Icon(
-                      intrusionNodes > 0
-                          ? Icons.warning_amber_rounded
-                          : Icons.insights_rounded,
-                      color: intrusionNodes > 0
-                          ? AppColors.danger
-                          : AppColors.safe,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    const Expanded(
-                      child: Text(
-                        'Ringkasan Perimeter',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color:
-                      (intrusionNodes > 0 ? AppColors.danger : AppColors.safe)
-                          .withAlpha(35),
-                  borderRadius: BorderRadius.circular(12),
-                ),
                 child: Text(
-                  intrusionNodes > 0 ? 'INTRUSI' : 'NORMAL',
-                  style: TextStyle(
-                    color: intrusionNodes > 0
-                        ? AppColors.danger
-                        : AppColors.safe,
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w800,
+                  d.namaLokasi,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _buildMetricStat(
-                  'Node Aktif',
-                  '$onlineNodes / $totalNodes',
-                  Icons.sensors_rounded,
-                  onlineNodes > 0 ? AppColors.safe : AppColors.textSecondary,
-                ),
-              ),
-              Expanded(
-                child: _buildMetricStat(
-                  'Keamanan',
-                  intrusionNodes > 0 ? '$intrusionNodes BAHAYA' : 'AMAN',
-                  intrusionNodes > 0
-                      ? Icons.fmd_bad_rounded
-                      : Icons.verified_user_rounded,
-                  intrusionNodes > 0 ? AppColors.danger : AppColors.safe,
-                ),
-              ),
-              Expanded(
-                child: _buildMetricStat(
-                  'Rata Baterai',
-                  totalNodes > 0 ? '$avgBattery%' : '-',
-                  Icons.battery_charging_full_rounded,
-                  avgBattery > 20 ? AppColors.safe : AppColors.warning,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMetricStat(
-    String label,
-    String value,
-    IconData icon,
-    Color color,
-  ) {
-    return Column(
-      children: [
-        Icon(icon, color: color, size: 24),
-        const SizedBox(height: 6),
-        // Skala turun otomatis di layar sempit agar nilai tidak terpotong "..."
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-              ),
-              maxLines: 1,
-            ),
-          ),
-        ),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 10.5,
-            fontWeight: FontWeight.w500,
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMonitoringStatusCard() {
-    final anyIntrusion = devices.any((d) => d.isIntrusi);
-
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Wrap: badge turun ke baris berikutnya bila tidak muat
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              const Text(
-                'Status Pemantauan Perimeter',
+              Text(
+                d.isOnline ? 'Online' : 'Offline',
                 style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 14,
+                  color: d.isOnline ? AppColors.safe : AppColors.warning,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: (anyIntrusion ? AppColors.danger : AppColors.safe)
-                      .withAlpha(30),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  anyIntrusion ? 'Perlu Tindakan' : 'Kondisi Terkendali',
-                  style: TextStyle(
-                    color: anyIntrusion ? AppColors.danger : AppColors.safe,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
             ],
           ),
-          const SizedBox(height: 12),
-          Text(
-            anyIntrusion
-                ? 'Terdeteksi anomali pada salah satu sensor perimeter. Alarm darurat aktif pada perangkat.'
-                : 'Semua node yang terhubung melaporkan kondisi steril tanpa deteksi simultan PIR dan Radar Microwave.',
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 4),
-                child: Icon(Icons.circle, size: 7, color: AppColors.safe),
-              ),
-              const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  'Terhubung langsung ke Firebase Realtime Database via WebSocket',
-                  style: TextStyle(
-                    color: AppColors.textSecondary.withAlpha(200),
-                    fontSize: 10.5,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: LinearProgressIndicator(
+                    value: (d.baterai / 100).clamp(0.0, 1.0),
+                    minHeight: 5,
+                    backgroundColor: AppColors.borderSubtle,
+                    color: batteryColor,
                   ),
                 ),
               ),
+              const SizedBox(width: 12),
+              Text('${d.baterai}%', style: muted),
             ],
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNodeComparisonMatrix() {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Expanded(
-                child: Text(
-                  'Matriks Kesehatan Node',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '${devices.length} Terdaftar',
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+          const SizedBox(height: 8),
+          Text(
+            d.sinyalRssi == null
+                ? 'Sinyal belum ada'
+                : 'Sinyal ${d.signalQuality.toLowerCase()} '
+                      '(${d.sinyalRssi} dBm)',
+            style: muted,
           ),
-          const SizedBox(height: 14),
-          if (devices.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(16),
-              alignment: Alignment.center,
-              child: const Text(
-                'Belum ada node perimeter yang terdaftar di Firebase Realtime Database.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-              ),
-            )
-          else
-            ...devices.map((device) {
-              final isOnline = device.isOnline;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: device.isIntrusi
-                          ? AppColors.danger.withAlpha(120)
-                          : AppColors.borderSubtle.withAlpha(80),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Baris 1: Arah, Nama Lokasi, Baterai, RSSI
-                      Row(
-                        children: [
-                          Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              color:
-                                  (device.isIntrusi
-                                          ? AppColors.danger
-                                          : AppColors.safe)
-                                      .withAlpha(30),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Center(
-                              child: Text(
-                                device.directionCode,
-                                style: TextStyle(
-                                  color: device.isIntrusi
-                                      ? AppColors.danger
-                                      : AppColors.safe,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  device.namaLokasi,
-                                  style: const TextStyle(
-                                    color: AppColors.textPrimary,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 12.5,
-                                  ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '${device.id} • ${device.directionName}',
-                                  style: const TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 10.5,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                const SizedBox(height: 6),
-                                // Chip telemetri: otomatis turun baris bila layar/teks sempit
-                                Wrap(
-                                  spacing: 10,
-                                  runSpacing: 4,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    _telemetryChip(
-                                      Icons.battery_std_rounded,
-                                      '${device.baterai}%',
-                                      device.baterai > 50
-                                          ? AppColors.safe
-                                          : (device.baterai > 20
-                                                ? AppColors.warning
-                                                : AppColors.danger),
-                                    ),
-                                    _telemetryChip(
-                                      Icons.wifi_rounded,
-                                      device.sinyalRssi != null
-                                          ? '${device.sinyalRssi} dBm'
-                                          : '-',
-                                      AppColors.accentBlue,
-                                    ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 5,
-                                        vertical: 1,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color:
-                                            (isOnline
-                                                    ? AppColors.safe
-                                                    : AppColors.warning)
-                                                .withAlpha(30),
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
-                                      child: Text(
-                                        isOnline ? 'ONLINE' : 'OFFLINE',
-                                        style: TextStyle(
-                                          color: isOnline
-                                              ? AppColors.safe
-                                              : AppColors.warning,
-                                          fontSize: 8.5,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      const Divider(height: 1, color: Color(0xFF1E293B)),
-                      const SizedBox(height: 8),
-                      // Baris 2: Detail Sensor & Waktu Ping (bertumpuk, tidak berebut lebar)
-                      Text(
-                        'PIR: ${_cleanStatus(device.pirStatus)} • Radar: ${_cleanStatus(device.radarStatus)}',
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 10.5,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.schedule_rounded,
-                            size: 12,
-                            color: AppColors.textMuted,
-                          ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              device.lastUpdated > 0
-                                  ? DateFormatter.toRelative(device.lastUpdated)
-                                  : 'Belum update',
-                              style: const TextStyle(
-                                color: AppColors.textMuted,
-                                fontSize: 10,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }),
-        ],
-      ),
-    );
-  }
-
-  Widget _telemetryChip(IconData icon, String text, Color iconColor) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 14, color: iconColor),
-        const SizedBox(width: 3),
-        Text(
-          text,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
-            fontSize: 11,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSystemHealthCard() {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Infrastruktur IoT & Spesifikasi Penelitian',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 14),
-          _buildSpecRow(
-            'Topologi Jaringan',
-            'Point-to-Point LoRa (SX1278 433 MHz)',
-          ),
-          _buildSpecRow(
-            'Sensor Deteksi',
-            'Fusi Boolean AND: PIR (HC-SR501) & Radar Microwave (RCWL-0516)',
-          ),
-          _buildSpecRow(
-            'Edge Gateway',
-            'ESP32 Gateway (LoRa RX -> Wi-Fi RTDB)',
-          ),
-          _buildSpecRow(
-            'Database Cloud',
-            'Firebase Realtime Database (WebSocket Push)',
-          ),
-          _buildSpecRow(
-            'Background Daemon',
-            'Android Foreground Service (mediaPlayback) 24/7',
-          ),
-          _buildSpecRow(
-            'Push Notification',
-            'Foreground Service + FCM (jika Cloud Functions aktif)',
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSpecRow(String title, String val) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            flex: 2,
-            child: Text(
-              title,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 11.5,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            flex: 3,
-            child: Text(
-              val,
-              textAlign: TextAlign.end,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+          Text(
+            'Data terakhir: ${DateFormatter.toRelative(d.lastUpdated)}',
+            style: muted,
           ),
         ],
       ),

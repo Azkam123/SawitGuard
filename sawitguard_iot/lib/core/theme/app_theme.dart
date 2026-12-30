@@ -4,32 +4,33 @@ import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
   // === Brand Palette ===
-  static const Color background = Color(0xFF0A0F1E);
-  static const Color surface = Color(0xFF111827);
-  static const Color surfaceElevated = Color(0xFF1A2235);
-  static const Color borderSubtle = Color(0xFF1E293B);
+  static const Color background = Color(0xFF0B1410);
+  static const Color surface = Color(0xFF13211A);
+  static const Color surfaceElevated = Color(0xFF182A21);
+  static const Color borderSubtle = Color(0xFF274033);
 
   // === Status Colors ===
-  static const Color safe = Color(0xFF10B981);         // Emerald green
+  static const Color safe = Color(0xFF45D18C); // Emerald green
   static const Color safeGlow = Color(0x2010B981);
-  static const Color danger = Color(0xFFEF4444);        // Alert red
+  static const Color danger = Color(0xFFF0574B); // Alert red
   static const Color dangerGlow = Color(0x40EF4444);
-  static const Color warning = Color(0xFFF59E0B);       // Amber warning
+  static const Color warning = Color(0xFFE8B84B); // Amber warning
   static const Color warningGlow = Color(0x30F59E0B);
 
   // === Text Colors ===
-  static const Color textPrimary = Color(0xFFF1F5F9);
-  static const Color textSecondary = Color(0xFF94A3B8);
-  static const Color textMuted = Color(0xFF64748B);
+  static const Color textPrimary = Color(0xFFF1F6F2);
+  static const Color textSecondary = Color(0xFFB4C4BA);
+  static const Color textMuted = Color(0xFF8A9C91);
 
   // === Accent ===
-  static const Color accent = Color(0xFF22C55E);        // LoRa green signal
-  static const Color accentBlue = Color(0xFF3B82F6);
+  static const Color gold = Color(0xFFE8B84B); // warna buah sawit
+  static const Color accent = Color(0xFF45D18C); // LoRa green signal
+  static const Color accentBlue = Color(0xFF7FC4D8);
 
   // === Battery indicator gradient ===
-  static const Color batteryHigh = Color(0xFF10B981);
-  static const Color batteryMid = Color(0xFFF59E0B);
-  static const Color batteryLow = Color(0xFFEF4444);
+  static const Color batteryHigh = Color(0xFF45D18C);
+  static const Color batteryMid = Color(0xFFE8B84B);
+  static const Color batteryLow = Color(0xFFF0574B);
 }
 
 class AppTheme {
@@ -47,39 +48,46 @@ class AppTheme {
       textTheme: GoogleFonts.plusJakartaSansTextTheme(
         const TextTheme(
           displayLarge: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 32,
-              fontWeight: FontWeight.w800),
+            color: AppColors.textPrimary,
+            fontSize: 32,
+            fontWeight: FontWeight.w800,
+          ),
           displayMedium: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 26,
-              fontWeight: FontWeight.w700),
+            color: AppColors.textPrimary,
+            fontSize: 26,
+            fontWeight: FontWeight.w700,
+          ),
           titleLarge: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 20,
-              fontWeight: FontWeight.w700),
+            color: AppColors.textPrimary,
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+          ),
           titleMedium: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 16,
-              fontWeight: FontWeight.w600),
+            color: AppColors.textPrimary,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
           bodyLarge: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 15,
-              fontWeight: FontWeight.w400),
+            color: AppColors.textSecondary,
+            fontSize: 15,
+            fontWeight: FontWeight.w400,
+          ),
           bodyMedium: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 13,
-              fontWeight: FontWeight.w400),
+            color: AppColors.textSecondary,
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+          ),
           labelLarge: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 14,
-              fontWeight: FontWeight.w600),
+            color: AppColors.textPrimary,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        centerTitle: true,
+        centerTitle: false,
         titleTextStyle: GoogleFonts.plusJakartaSans(
           color: AppColors.textPrimary,
           fontSize: 18,
@@ -100,10 +108,10 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.safe,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.background,
           minimumSize: const Size.fromHeight(52),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 16,
@@ -115,25 +123,27 @@ class AppTheme {
         filled: true,
         fillColor: AppColors.surfaceElevated,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.borderSubtle),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.borderSubtle),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.safe, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.danger),
         ),
         labelStyle: const TextStyle(color: AppColors.textSecondary),
         hintStyle: const TextStyle(color: AppColors.textMuted),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.borderSubtle,
@@ -146,7 +156,7 @@ class AppTheme {
           color: AppColors.textPrimary,
           fontSize: 14,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         behavior: SnackBarBehavior.floating,
       ),
     );

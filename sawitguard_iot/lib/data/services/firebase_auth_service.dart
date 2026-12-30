@@ -89,6 +89,14 @@ class FirebaseAuthService {
     return null;
   }
 
+  /// Simpan nama pemilik kebun
+  Future<void> updateName(String uid, String nama) async {
+    await _db
+        .ref('${AppConstants.usersPath}/$uid')
+        .update({'nama': nama.trim()})
+        .timeout(const Duration(seconds: 8));
+  }
+
   /// Hapus token FCM saat logout
   Future<void> removeFcmToken(String uid) async {
     await _db.ref('${AppConstants.usersPath}/$uid/fcm_token').remove();

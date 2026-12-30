@@ -34,10 +34,14 @@ class OtpScreen extends StatefulWidget {
 
 class _OtpScreenState extends State<OtpScreen> {
   static const int _otpLength = 6;
-  final List<TextEditingController> _controllers =
-      List.generate(_otpLength, (_) => TextEditingController());
-  final List<FocusNode> _focusNodes =
-      List.generate(_otpLength, (_) => FocusNode());
+  final List<TextEditingController> _controllers = List.generate(
+    _otpLength,
+    (_) => TextEditingController(),
+  );
+  final List<FocusNode> _focusNodes = List.generate(
+    _otpLength,
+    (_) => FocusNode(),
+  );
 
   int _resendSeconds = 60;
   Timer? _timer;
@@ -72,8 +76,7 @@ class _OtpScreenState extends State<OtpScreen> {
     super.dispose();
   }
 
-  String get _currentOtp =>
-      _controllers.map((c) => c.text.trim()).join();
+  String get _currentOtp => _controllers.map((c) => c.text.trim()).join();
 
   void _applyOtpString(String raw, {int startIndex = 0}) {
     final digits = raw.replaceAll(RegExp(r'\D'), '');
@@ -109,7 +112,9 @@ class _OtpScreenState extends State<OtpScreen> {
               content: const Text('Clipboard tidak memuat angka kode OTP.'),
               backgroundColor: AppColors.warning,
               behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
           );
         }
@@ -123,7 +128,9 @@ class _OtpScreenState extends State<OtpScreen> {
             backgroundColor: AppColors.safe,
             duration: const Duration(seconds: 1),
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
         );
       }
@@ -137,10 +144,14 @@ class _OtpScreenState extends State<OtpScreen> {
     if (otp.length < _otpLength) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Silakan masukkan 6 digit kode OTP secara lengkap.'),
+          content: const Text(
+            'Silakan masukkan 6 digit kode OTP secara lengkap.',
+          ),
           backgroundColor: AppColors.warning,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
       return;
@@ -163,13 +174,17 @@ class _OtpScreenState extends State<OtpScreen> {
               Icon(Icons.check_circle_outline, color: Colors.white, size: 22),
               SizedBox(width: 10),
               Expanded(
-                child: Text('Verifikasi Berhasil! Selamat datang di SawitGuard.'),
+                child: Text(
+                  'Verifikasi Berhasil! Selamat datang di SawitGuard.',
+                ),
               ),
             ],
           ),
           backgroundColor: AppColors.safe,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
 
@@ -200,7 +215,9 @@ class _OtpScreenState extends State<OtpScreen> {
           content: Text('Kode OTP baru telah dikirim ke ${widget.args.email}!'),
           backgroundColor: AppColors.safe,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
     }
@@ -216,7 +233,11 @@ class _OtpScreenState extends State<OtpScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.textPrimary, size: 20),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: AppColors.textPrimary,
+            size: 20,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -228,142 +249,81 @@ class _OtpScreenState extends State<OtpScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-              const SizedBox(height: 12),
+                const SizedBox(height: 12),
 
-              // Shield Lock Icon
-              Container(
-                width: 84,
-                height: 84,
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceElevated,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: AppColors.safe.withValues(alpha: 0.4),
-                    width: 1.5,
-                  ),
-                ),
-                child: const Icon(
-                  Icons.lock_clock_outlined,
-                  size: 44,
-                  color: AppColors.safe,
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              Text(
-                'Masukkan Kode OTP',
-                style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                      color: AppColors.textPrimary,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                    ),
-              ),
-
-              const SizedBox(height: 10),
-
-              Text(
-                'Kode 6 digit telah dikirimkan ke alamat email:',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-              ),
-
-              const SizedBox(height: 10),
-
-              // Recipient Email Pill
-              Container(
-                constraints: BoxConstraints(
-                  maxWidth: MediaQuery.of(context).size.width - 48,
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceElevated,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.borderSubtle),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.mark_email_read, size: 16, color: AppColors.safe),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        widget.args.email,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Tombol Tempel Kode dari Salinan Clipboard
-              Center(
-                child: InkWell(
-                  onTap: _pasteFromClipboard,
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceElevated,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: AppColors.safe.withValues(alpha: 0.45),
-                        width: 1.1,
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.content_paste_rounded, size: 15, color: AppColors.safe),
-                        SizedBox(width: 6),
-                        Text(
-                          'Tempel Kode',
-                          style: TextStyle(
-                            color: AppColors.safe,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // Error banner if any
-              if (auth.errorMessage != null)
+                // Shield Lock Icon
                 Container(
-                  margin: const EdgeInsets.only(bottom: 20),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  width: 84,
+                  height: 84,
                   decoration: BoxDecoration(
-                    color: AppColors.danger.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
+                    color: AppColors.surfaceElevated,
+                    borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: AppColors.danger.withValues(alpha: 0.4),
+                      color: AppColors.borderSubtle,
+                      width: 1.5,
                     ),
+                  ),
+                  child: const Icon(
+                    Icons.lock_clock_outlined,
+                    size: 44,
+                    color: AppColors.safe,
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                Text(
+                  'Masukkan Kode OTP',
+                  style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                Text(
+                  'Kode 6 digit telah dikirimkan ke alamat email:',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                // Recipient Email Pill
+                Container(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.of(context).size.width - 48,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceElevated,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.borderSubtle),
                   ),
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.error_outline, color: AppColors.danger, size: 20),
-                      const SizedBox(width: 10),
-                      Expanded(
+                      const Icon(
+                        Icons.mark_email_read,
+                        size: 16,
+                        color: AppColors.safe,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
                         child: Text(
-                          auth.errorMessage!,
+                          widget.args.email,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: AppColors.danger,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13.5,
                           ),
                         ),
                       ),
@@ -371,150 +331,249 @@ class _OtpScreenState extends State<OtpScreen> {
                   ),
                 ),
 
-              // 6 OTP Digit Input Boxes
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(_otpLength, (index) {
-                  return Flexible(
-                    child: Container(
-                      constraints: const BoxConstraints(maxWidth: 48, maxHeight: 58),
-                      margin: const EdgeInsets.symmetric(horizontal: 2),
-                      child: KeyboardListener(
-                        focusNode: FocusNode(),
-                        onKeyEvent: (event) {
-                          if (event is KeyDownEvent &&
-                              event.logicalKey == LogicalKeyboardKey.backspace &&
-                              _controllers[index].text.isEmpty &&
-                              index > 0) {
-                            _focusNodes[index - 1].requestFocus();
-                          }
-                        },
-                        child: TextField(
-                          controller: _controllers[index],
-                          focusNode: _focusNodes[index],
-                          keyboardType: TextInputType.number,
-                          textAlign: TextAlign.center,
-                          maxLength: 6,
-                          buildCounter: (context,
-                                  {required currentLength,
-                                  required isFocused,
-                                  maxLength}) =>
-                              null,
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
-                          ),
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          decoration: InputDecoration(
-                            counterText: '',
-                            contentPadding: EdgeInsets.zero,
-                            filled: true,
-                            fillColor: AppColors.surfaceElevated,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: AppColors.borderSubtle),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: AppColors.borderSubtle),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: AppColors.safe, width: 2),
-                            ),
-                          ),
-                          onChanged: (val) {
-                            final digits = val.replaceAll(RegExp(r'\D'), '');
-                            if (digits.length > 1) {
-                              _applyOtpString(digits, startIndex: index);
-                              return;
-                            }
-                            if (digits.isNotEmpty) {
-                              _controllers[index].text = digits;
-                              if (index < _otpLength - 1) {
-                                _focusNodes[index + 1].requestFocus();
-                              }
-                            } else if (val.isEmpty && index > 0) {
-                              _focusNodes[index - 1].requestFocus();
-                            }
+                const SizedBox(height: 16),
 
-                            // Jika 6 digit sudah terisi lengkap, langsung submit otomatis
-                            if (_currentOtp.length == _otpLength) {
-                              _verifyOtp();
-                            }
-                          },
+                // Tombol Tempel Kode dari Salinan Clipboard
+                Center(
+                  child: InkWell(
+                    onTap: _pasteFromClipboard,
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceElevated,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: AppColors.safe.withValues(alpha: 0.45),
+                          width: 1.1,
                         ),
                       ),
-                    ),
-                  );
-                }),
-              ),
-
-              const SizedBox(height: 36),
-
-              // Verify Button
-              ElevatedButton(
-                onPressed: auth.status == AuthStatus.loading ? null : _verifyOtp,
-                child: auth.status == AuthStatus.loading
-                    ? const SizedBox(
-                        height: 22,
-                        width: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.verified_user_outlined, size: 20),
-                          SizedBox(width: 8),
-                          Text('Verifikasi & Masuk ke Dasbor'),
+                          Icon(
+                            Icons.content_paste_rounded,
+                            size: 15,
+                            color: AppColors.safe,
+                          ),
+                          SizedBox(width: 6),
+                          Text(
+                            'Tempel Kode',
+                            style: TextStyle(
+                              color: AppColors.safe,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ],
                       ),
-              ),
+                    ),
+                  ),
+                ),
 
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              // Resend OTP Action
-              Center(
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      'Tidak menerima kode? ',
-                      style: TextStyle(
-                        color: AppColors.textSecondary.withValues(alpha: 0.9),
-                        fontSize: 13.5,
+                // Error banner if any
+                if (auth.errorMessage != null)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 20),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.danger.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.danger.withValues(alpha: 0.4),
                       ),
                     ),
-                    GestureDetector(
-                      onTap: _resendSeconds > 0 ? null : _resendOtp,
-                      child: Text(
-                        _resendSeconds > 0
-                            ? 'Kirim ulang ($_resendSeconds s)'
-                            : 'Kirim Ulang',
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.error_outline,
+                          color: AppColors.danger,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            auth.errorMessage!,
+                            style: const TextStyle(
+                              color: AppColors.danger,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                // 6 OTP Digit Input Boxes
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(_otpLength, (index) {
+                    return Flexible(
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          maxWidth: 48,
+                          maxHeight: 58,
+                        ),
+                        margin: const EdgeInsets.symmetric(horizontal: 2),
+                        child: KeyboardListener(
+                          focusNode: FocusNode(),
+                          onKeyEvent: (event) {
+                            if (event is KeyDownEvent &&
+                                event.logicalKey ==
+                                    LogicalKeyboardKey.backspace &&
+                                _controllers[index].text.isEmpty &&
+                                index > 0) {
+                              _focusNodes[index - 1].requestFocus();
+                            }
+                          },
+                          child: TextField(
+                            controller: _controllers[index],
+                            focusNode: _focusNodes[index],
+                            keyboardType: TextInputType.number,
+                            textAlign: TextAlign.center,
+                            maxLength: 6,
+                            buildCounter:
+                                (
+                                  context, {
+                                  required currentLength,
+                                  required isFocused,
+                                  maxLength,
+                                }) => null,
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            decoration: InputDecoration(
+                              counterText: '',
+                              contentPadding: EdgeInsets.zero,
+                              filled: true,
+                              fillColor: AppColors.surfaceElevated,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(
+                                  color: AppColors.borderSubtle,
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(
+                                  color: AppColors.borderSubtle,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(
+                                  color: AppColors.safe,
+                                  width: 2,
+                                ),
+                              ),
+                            ),
+                            onChanged: (val) {
+                              final digits = val.replaceAll(RegExp(r'\D'), '');
+                              if (digits.length > 1) {
+                                _applyOtpString(digits, startIndex: index);
+                                return;
+                              }
+                              if (digits.isNotEmpty) {
+                                _controllers[index].text = digits;
+                                if (index < _otpLength - 1) {
+                                  _focusNodes[index + 1].requestFocus();
+                                }
+                              } else if (val.isEmpty && index > 0) {
+                                _focusNodes[index - 1].requestFocus();
+                              }
+
+                              // Jika 6 digit sudah terisi lengkap, langsung submit otomatis
+                              if (_currentOtp.length == _otpLength) {
+                                _verifyOtp();
+                              }
+                            },
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+
+                const SizedBox(height: 36),
+
+                // Verify Button
+                ElevatedButton(
+                  onPressed: auth.status == AuthStatus.loading
+                      ? null
+                      : _verifyOtp,
+                  child: auth.status == AuthStatus.loading
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.verified_user_outlined, size: 20),
+                            SizedBox(width: 8),
+                            Text('Verifikasi'),
+                          ],
+                        ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // Resend OTP Action
+                Center(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        'Tidak menerima kode? ',
                         style: TextStyle(
-                          color: _resendSeconds > 0 ? AppColors.textMuted : AppColors.safe,
-                          fontWeight: FontWeight.w700,
+                          color: AppColors.textSecondary.withValues(alpha: 0.9),
                           fontSize: 13.5,
                         ),
                       ),
-                    ),
-                  ],
+                      GestureDetector(
+                        onTap: _resendSeconds > 0 ? null : _resendOtp,
+                        child: Text(
+                          _resendSeconds > 0
+                              ? 'Kirim ulang ($_resendSeconds s)'
+                              : 'Kirim Ulang',
+                          style: TextStyle(
+                            color: _resendSeconds > 0
+                                ? AppColors.textMuted
+                                : AppColors.safe,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
 
-              const SizedBox(height: 32),
-            ],
+                const SizedBox(height: 32),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

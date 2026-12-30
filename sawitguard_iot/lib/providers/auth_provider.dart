@@ -223,6 +223,18 @@ class AuthProvider extends ChangeNotifier {
     await _authService.signOut();
   }
 
+  /// Ubah nama pemilik kebun
+  Future<void> updateName(String nama) async {
+    final uid = _authService.currentUser?.uid;
+    if (uid == null) return;
+    await _authService.updateName(uid, nama);
+    final profile = await _authService.getUserProfile(uid);
+    if (profile != null) {
+      _userModel = profile;
+      notifyListeners();
+    }
+  }
+
   /// Daftarkan HP ini sebagai penerima notifikasi intrusi
   Future<void> _registerPush() async {
     try {

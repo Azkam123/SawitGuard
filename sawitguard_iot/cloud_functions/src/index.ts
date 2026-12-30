@@ -236,7 +236,7 @@ async function writeIntrusionLog(nodeId: string, device: DeviceData): Promise<vo
       lokasi: device.nama_lokasi,
       status: STATUS_INTRUSI,
       timestamp: serverTimestamp,
-      keterangan: `Terdeteksi intrusi valid - Sensor PIR (panas tubuh) dan Radar Microwave (gerak kinetik) terpicu bersamaan. Level baterai: ${device.baterai}%.`,
+      keterangan: `Terdeteksi intrusi valid - Sensor PIR (panas tubuh) dan Radar FMCW HLK-LD2410 terpicu bersamaan. Level baterai: ${device.baterai}%.`,
       baterai_saat_kejadian: device.baterai,
       rssi_saat_kejadian: device.sinyal_rssi ?? null,
     });

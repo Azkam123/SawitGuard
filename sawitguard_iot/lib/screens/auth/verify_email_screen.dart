@@ -70,7 +70,9 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
           ),
           backgroundColor: AppColors.warning,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
     }
@@ -86,10 +88,14 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Email verifikasi baru telah dikirimkan! Silakan cek Gmail Anda.'),
+          content: const Text(
+            'Email verifikasi baru telah dikirimkan! Silakan cek Gmail Anda.',
+          ),
           backgroundColor: AppColors.safe,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
     }
@@ -102,7 +108,9 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
           children: [
             Icon(Icons.check_circle_outline, color: Colors.white, size: 22),
             SizedBox(width: 10),
-            Expanded(child: Text('Verifikasi Berhasil! Selamat datang di SawitGuard.')),
+            Expanded(
+              child: Text('Verifikasi Berhasil! Selamat datang di SawitGuard.'),
+            ),
           ],
         ),
         backgroundColor: AppColors.safe,
@@ -111,11 +119,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       ),
     );
 
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      '/dashboard',
-      (route) => false,
-    );
+    Navigator.pushNamedAndRemoveUntil(context, '/dashboard', (route) => false);
   }
 
   @override
@@ -164,10 +168,10 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
               Text(
                 'Cek Email Anda',
                 style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                      color: AppColors.textPrimary,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                    ),
+                  color: AppColors.textPrimary,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
 
               const SizedBox(height: 12),
@@ -176,15 +180,18 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                 'Tautan verifikasi resmi dari Firebase telah dikirimkan ke:',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+                  color: AppColors.textSecondary,
+                ),
               ),
 
               const SizedBox(height: 14),
 
               // Email Container
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceElevated,
                   borderRadius: BorderRadius.circular(12),
@@ -193,7 +200,11 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.mail_outline, size: 18, color: AppColors.safe),
+                    const Icon(
+                      Icons.mail_outline,
+                      size: 18,
+                      color: AppColors.safe,
+                    ),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
@@ -218,12 +229,18 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.surfaceElevated.withValues(alpha: 0.6),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.borderSubtle.withValues(alpha: 0.5)),
+                  border: Border.all(
+                    color: AppColors.borderSubtle.withValues(alpha: 0.5),
+                  ),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.info_outline, size: 20, color: AppColors.accentBlue),
+                    const Icon(
+                      Icons.info_outline,
+                      size: 20,
+                      color: AppColors.accentBlue,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -271,7 +288,9 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(50),
                   side: BorderSide(
-                    color: _resendCountdown > 0 ? AppColors.borderSubtle : AppColors.safe,
+                    color: _resendCountdown > 0
+                        ? AppColors.borderSubtle
+                        : AppColors.safe,
                   ),
                 ),
                 child: Text(
@@ -279,7 +298,9 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                       ? 'Kirim Ulang Email ($_resendCountdown s)'
                       : 'Kirim Ulang Email Verifikasi',
                   style: TextStyle(
-                    color: _resendCountdown > 0 ? AppColors.textMuted : AppColors.safe,
+                    color: _resendCountdown > 0
+                        ? AppColors.textMuted
+                        : AppColors.safe,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -294,7 +315,11 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                   _countdownTimer?.cancel();
                   await auth.signOut();
                   if (context.mounted) {
-                    Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+                    Navigator.pushNamedAndRemoveUntil(
+                      context,
+                      '/login',
+                      (route) => false,
+                    );
                   }
                 },
                 child: const Text(
