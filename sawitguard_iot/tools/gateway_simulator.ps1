@@ -10,9 +10,8 @@
 # ============================================================
 
 # ─── KONFIGURASI (WAJIB DIISI) ──────────────────────────────
-$FIREBASE_PROJECT_ID = "
-sawitguard-iot-prod"  # Ganti dengan ID proyek Firebase
-$DATABASE_SECRET = "NSEKdp3kpjrzLUy9xwj8RQVL9KwSKm9n3XfPPOLK"           # Dari Project Settings > Service Accounts
+$FIREBASE_PROJECT_ID = "sawitguard-iot-prod"  # Ganti dengan ID proyek Firebase
+$DATABASE_SECRET = Read-Host "Tempel database secret"           # Dari Project Settings > Service Accounts
 $NODE_ID = "node_selatan_01"                       # ID node yang disimulasikan
 # ─────────────────────────────────────────────────────────────
 
